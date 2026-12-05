@@ -1,9 +1,15 @@
 package net.hirukarogue.tacticalSMP;
 
+import net.hirukarogue.tacticalSMP.datacontainer.LightningRodFactory;
 import net.hirukarogue.tacticalSMP.datacontainer.ManequimFactory;
+import net.hirukarogue.tacticalSMP.datacontainer.ThrusterFactory;
 import net.hirukarogue.tacticalSMP.listeners.AttributeSwapping;
 import net.hirukarogue.tacticalSMP.listeners.customitemsandblocks.ManequimArmor;
 import net.hirukarogue.tacticalSMP.listeners.SprintExhaustion;
+import net.hirukarogue.tacticalSMP.listeners.customitemsandblocks.thruster.Thruster;
+import net.hirukarogue.tacticalSMP.listeners.customitemsandblocks.thruster.ThrusterConfig;
+import net.hirukarogue.tacticalSMP.listeners.recipes.ManequinRecipe;
+import net.hirukarogue.tacticalSMP.listeners.recipes.ThrusterRecipe;
 import net.hirukarogue.tacticalSMP.listeners.recipes.TippedArrowRevamp;
 import net.hirukarogue.tacticalSMP.listeners.chargesandcooldown.blocks.CobWebCharges;
 import net.hirukarogue.tacticalSMP.listeners.chargesandcooldown.blocks.SweetBerryCharges;
@@ -29,6 +35,7 @@ import net.hirukarogue.tacticalSMP.runnables.stamina.StaminaDisplay;
 import net.hirukarogue.tacticalSMP.runnables.stamina.StaminaRegen;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
+import org.bukkit.block.data.type.LightningRod;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -43,6 +50,10 @@ public final class TacticalSMP extends JavaPlugin {
     private ChargeStorage chargeStorage;
     private StaminaSystem staminaSystem;
     private StaminaStorage staminaStorage;
+
+    private LightningRodFactory lightningRodFactory;
+    private ManequimFactory manequimFactory;
+    private ThrusterFactory thrusterFactory;
 
     @Override
     public void onEnable() {
@@ -80,6 +91,11 @@ public final class TacticalSMP extends JavaPlugin {
 
         System.out.println("Generic stuff loaded!");
 
+        //Factory
+        this.lightningRodFactory = new LightningRodFactory(this);
+        this.manequimFactory = new ManequimFactory(this);
+        this.thrusterFactory = new ThrusterFactory(this);
+
         //
         // Listeners
         //
@@ -91,8 +107,17 @@ public final class TacticalSMP extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new PotionQuickDrink(), this);
         getServer().getPluginManager().registerEvents(new PotionChargesAndCooldown(this, cooldownChargeManager), this);
 
-        //Tipped Arrows
+        //Recipes
         getServer().getPluginManager().registerEvents(new TippedArrowRevamp(), this);
+        getServer().getPluginManager().registerEvents(new ThrusterRecipe(thrusterFactory), this);
+        getServer().getPluginManager().registerEvents(new ManequinRecipe(manequimFactory), this);
+
+        //Thruster
+        getServer().getPluginManager().registerEvents(new Thruster(this, thrusterFactory), this);
+        getServer().getPluginManager().registerEvents(new ThrusterConfig(thrusterFactory), this);
+
+        //Manequin
+        getServer().getPluginManager().registerEvents(new ManequimArmor(manequimFactory), this);
 
         //Attribute Swapping
         getServer().getPluginManager().registerEvents(new AttributeSwapping(this), this);
