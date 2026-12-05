@@ -1,0 +1,90 @@
+name: tactical-SMP
+version: '${version}'
+
+main: net.hirukarogue.tacticalSMP.TacticalSMP
+api-version: '26.3'
+load: POSTWORLD
+description: 'This plugin overhaul all the combat system of minecraft into a more tactical one'
+
+#
+# Configurations
+#
+
+# Potion max stack
+potion-stack:
+  drinkable: 16
+  splashable: 8
+  lingering: 8
+
+# Attribute swapping toggle
+attribute-swapping:
+  enabled: false
+
+# Potion launch config
+potion-throw:
+  splashable:
+    velocity-multiplier: 3.0
+    use-exact-aim-direction: true
+  lingering:
+    velocity-multiplier: 3.0
+    use-exact-aim-direction: true
+
+# Item cooldown config
+item-cooldown:
+  golden-apple-seconds: 12
+  enchanted-golden-apple-seconds: 40
+  potion:
+    turtle-master-cooldown-seconds-sum: 4
+    drinkable:
+      cooldown-seconds-normal: 4
+      cooldown-seconds-tierII: 6
+      cooldown-seconds-durable: 7
+    splashable:
+      max-charges: 4
+      charge-cooldown-seconds: 10
+      throw-interval-seconds: 1.5
+    lingering:
+      max-charges: 3
+      charge-cooldown-seconds: 13
+      throw-interval-seconds: 2.0
+  enderpearl-seconds: 10
+
+# Block cooldown config
+block-cooldown:
+  cobweb:
+    max-charges: 4
+    charge-cooldown-seconds: 9
+  sweet-berries:
+    max-charges: 8
+    charge-cooldown-seconds: 9
+  tnt:
+    max-charges: 5
+    charge-cooldown-seconds: 10
+  bed-and-anchor-seconds: 18
+
+# Entity cooldown config
+entity-cooldown:
+  minecart-seconds: 15
+  end-crystal-seconds: 20
+
+# Headshot
+headshot:
+  multiplier: 1.75
+  enabled: true
+
+# Backstab
+backstab:
+  crit-multiplier: 1.5
+  threshold: 0.5
+  enabled: true
+
+# Stamina system
+stamina:
+  max: 100
+  regen: 0.6
+  exhaustion-threshold: 20
+  sprint-attack-consume: 5
+  axe-shield-damage-multiplier: 2.5
+
+# Miscellaneous
+lightning-rod-damage-in-hearts: 1.5
