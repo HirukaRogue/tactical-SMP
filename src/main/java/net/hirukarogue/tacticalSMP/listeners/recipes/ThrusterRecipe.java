@@ -21,69 +21,27 @@ public class ThrusterRecipe implements Listener {
         CraftingInventory inventory = event.getInventory();
         ItemStack[] matrix = inventory.getMatrix();
 
-        if (matrix.length != 4 && matrix.length != 9) {
-            return;
-        }
-
         boolean matches = false;
 
-        if (matrix.length == 9) {
-            for (int i = 0; i <= 1; i++) {
-                if (matches) {
+        if (matrix.length == 4) {
+            matches = matchesPattern(matrix[0], matrix[1], matrix[2], matrix[3]);
+        } else if (matrix.length == 9) {
+            int[][] subGrids = {
+                    {0, 1, 3, 4},
+                    {1, 2, 4, 5},
+                    {3, 4, 6, 7},
+                    {4, 5, 7, 8}
+            };
+
+            for (int[] grid : subGrids) {
+                if (matchesPattern(matrix[grid[0]], matrix[grid[1]], matrix[grid[2]], matrix[grid[3]])
+                        && areOtherSlotsEmpty(matrix, grid)) {
+                    matches = true;
                     break;
-                }
-                for (int j = 0; j <= 1; j++) {
-                    if (matches) {
-                        break;
-                    }
-                    if (i == 0) {
-                        ItemStack s0 = matrix[0+j];
-                        ItemStack s1 = matrix[1+j];
-                        ItemStack s2 = matrix[3+j];
-                        ItemStack s3 = matrix[4+j];
-
-                        if (isEmpty(s0) || isEmpty(s1) || isEmpty(s2) || isEmpty(s3)) {
-                            inventory.setResult(null);
-                            continue;
-                        }
-
-                        matches = Tag.PLANKS.isTagged(s0.getType())
-                                && Tag.PLANKS.isTagged(s1.getType())
-                                && Tag.PLANKS.isTagged(s2.getType())
-                                && s3.getType() == Material.REDSTONE;
-                        continue;
-                    }
-                    ItemStack s0 = matrix[3+j];
-                    ItemStack s1 = matrix[4+j];
-                    ItemStack s2 = matrix[6+j];
-                    ItemStack s3 = matrix[7+j];
-
-                    if (isEmpty(s0) || isEmpty(s1) || isEmpty(s2) || isEmpty(s3)) {
-                        inventory.setResult(null);
-                        continue;
-                    }
-
-                    matches = Tag.PLANKS.isTagged(s0.getType())
-                            && Tag.PLANKS.isTagged(s1.getType())
-                            && Tag.PLANKS.isTagged(s2.getType())
-                            && s3.getType() == Material.REDSTONE;
                 }
             }
         } else {
-            ItemStack s0 = matrix[0];
-            ItemStack s1 = matrix[1];
-            ItemStack s2 = matrix[2];
-            ItemStack s3 = matrix[3];
-
-            if (isEmpty(s0) || isEmpty(s1) || isEmpty(s2) || isEmpty(s3)) {
-                inventory.setResult(null);
-                return;
-            }
-
-            matches = Tag.PLANKS.isTagged(s0.getType())
-                    && Tag.PLANKS.isTagged(s1.getType())
-                    && Tag.PLANKS.isTagged(s2.getType())
-                    && s3.getType() == Material.REDSTONE;
+            return;
         }
 
         if (matches) {
@@ -91,6 +49,33 @@ public class ThrusterRecipe implements Listener {
         } else {
             inventory.setResult(null);
         }
+    }
+
+    private boolean matchesPattern(ItemStack topLeft, ItemStack topRight, ItemStack bottomLeft, ItemStack bottomRight) {
+        if (isEmpty(topLeft) || isEmpty(topRight) || isEmpty(bottomLeft) || isEmpty(bottomRight)) {
+            return false;
+        }
+
+        return Tag.PLANKS.isTagged(topLeft.getType())
+                && Tag.PLANKS.isTagged(topRight.getType())
+                && Tag.PLANKS.isTagged(bottomLeft.getType())
+                && bottomRight.getType() == Material.REDSTONE;
+    }
+
+    private boolean areOtherSlotsEmpty(ItemStack[] matrix, int[] usedIndices) {
+        for (int i = 0; i < matrix.length; i++) {
+            boolean isUsed = false;
+            for (int idx : usedIndices) {
+                if (i == idx) {
+                    isUsed = true;
+                    break;
+                }
+            }
+            if (!isUsed && !isEmpty(matrix[i])) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private boolean isEmpty(ItemStack item) {

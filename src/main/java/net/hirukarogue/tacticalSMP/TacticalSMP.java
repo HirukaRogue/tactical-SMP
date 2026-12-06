@@ -4,6 +4,8 @@ import net.hirukarogue.tacticalSMP.datacontainer.LightningRodFactory;
 import net.hirukarogue.tacticalSMP.datacontainer.ManequimFactory;
 import net.hirukarogue.tacticalSMP.datacontainer.ThrusterFactory;
 import net.hirukarogue.tacticalSMP.listeners.AttributeSwapping;
+import net.hirukarogue.tacticalSMP.listeners.LightningRodElectrocute;
+import net.hirukarogue.tacticalSMP.listeners.chargesandcooldown.blocks.BedAndAnchorCooldown;
 import net.hirukarogue.tacticalSMP.listeners.customitemsandblocks.ManequimArmor;
 import net.hirukarogue.tacticalSMP.listeners.SprintExhaustion;
 import net.hirukarogue.tacticalSMP.listeners.customitemsandblocks.thruster.Thruster;
@@ -34,12 +36,17 @@ import net.hirukarogue.tacticalSMP.runnables.ShieldDrain;
 import net.hirukarogue.tacticalSMP.runnables.stamina.StaminaDisplay;
 import net.hirukarogue.tacticalSMP.runnables.stamina.StaminaRegen;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Tag;
 import org.bukkit.block.data.type.LightningRod;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.RecipeChoice;
+import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Map;
@@ -105,8 +112,11 @@ public final class TacticalSMP extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new PotionChargesAndCooldown(this, cooldownChargeManager), this);
 
         //Recipes
+        registerTippedArrowRecipe();
         getServer().getPluginManager().registerEvents(new TippedArrowRevamp(), this);
+        registerThrusterRecipe(thrusterFactory);
         getServer().getPluginManager().registerEvents(new ThrusterRecipe(thrusterFactory), this);
+        registerManequinRecipe(manequimFactory);
         getServer().getPluginManager().registerEvents(new ManequinRecipe(manequimFactory), this);
 
         //Thruster
@@ -131,6 +141,7 @@ public final class TacticalSMP extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new CobWebCharges(this, cooldownChargeManager), this);
         getServer().getPluginManager().registerEvents(new SweetBerryCharges(this, cooldownChargeManager), this);
         getServer().getPluginManager().registerEvents(new TNTCharges(this, cooldownChargeManager), this);
+        getServer().getPluginManager().registerEvents(new BedAndAnchorCooldown(this, cooldownChargeManager), this);
 
         //Entity Cooldown
         getServer().getPluginManager().registerEvents(new EndCrystalCooldown(this, cooldownChargeManager), this);
@@ -143,6 +154,7 @@ public final class TacticalSMP extends JavaPlugin {
 
         //Miscelaneous
         getServer().getPluginManager().registerEvents(new ManequimArmor(new ManequimFactory(this)), this);
+        getServer().getPluginManager().registerEvents(new LightningRodElectrocute(this, lightningRodFactory), this);
 
         //
         // Runnables
@@ -225,4 +237,48 @@ public final class TacticalSMP extends JavaPlugin {
             }
         }
     }
+
+    private void registerTippedArrowRecipe() {
+        NamespacedKey key = new NamespacedKey(this, "tipped_arrow_revamp");
+        Bukkit.removeRecipe(key);
+
+        ItemStack defaultResult = new ItemStack(Material.TIPPED_ARROW, 8);
+        ShapedRecipe recipe = new ShapedRecipe(key, defaultResult);
+
+        recipe.shape("AAA", "APA", "AAA");
+        recipe.setIngredient('A', Material.ARROW);
+        recipe.setIngredient('P', new RecipeChoice.MaterialChoice(Material.POTION));
+
+        Bukkit.addRecipe(recipe);
+    }
+
+    private void registerThrusterRecipe(ThrusterFactory factory) {
+        NamespacedKey key = new NamespacedKey(this, "thruster");
+        Bukkit.removeRecipe(key);
+
+        ItemStack defaultResult = factory.createThrusterItem(1);
+        ShapedRecipe recipe = new ShapedRecipe(key, defaultResult);
+
+        recipe.shape("WW", "WR");
+        recipe.setIngredient('W', new RecipeChoice.MaterialChoice(Tag.PLANKS));
+        recipe.setIngredient('R', Material.REDSTONE);
+
+        Bukkit.addRecipe(recipe);
+    }
+
+    private void registerManequinRecipe(ManequimFactory factory) {
+        NamespacedKey key = new NamespacedKey(this, "manequin");
+        Bukkit.removeRecipe(key);
+
+        ItemStack defaultResult = factory.createManequinItem(1);
+        ShapedRecipe recipe = new ShapedRecipe(key, defaultResult);
+
+        recipe.shape("R", "S", "C");
+        recipe.setIngredient('R', Material.REDSTONE);
+        recipe.setIngredient('S', Material.ARMOR_STAND);
+        recipe.setIngredient('C', Material.IRON_CHESTPLATE);
+
+        Bukkit.addRecipe(recipe);
+    }
 }
+

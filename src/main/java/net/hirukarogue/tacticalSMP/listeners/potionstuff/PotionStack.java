@@ -46,21 +46,21 @@ public class PotionStack implements Listener {
         if (meta != null) {
             switch (itemStack.getType()) {
                 case POTION:
-                    if (meta.getMaxStackSize() == drinkableMaxStack) {
+                    if (meta.hasMaxStackSize() && meta.getMaxStackSize() == drinkableMaxStack) {
                         return;
                     }
                     meta.setMaxStackSize(drinkableMaxStack);
                     itemStack.setItemMeta(meta);
                     break;
                 case SPLASH_POTION:
-                    if (meta.getMaxStackSize() == splashableMaxStack) {
+                    if (meta.hasMaxStackSize() && meta.getMaxStackSize() == splashableMaxStack) {
                         return;
                     }
                     meta.setMaxStackSize(splashableMaxStack);
                     itemStack.setItemMeta(meta);
                     break;
                 case LINGERING_POTION:
-                    if (meta.getMaxStackSize() == lingeringMaxStack) {
+                    if (meta.hasMaxStackSize() && meta.getMaxStackSize() == lingeringMaxStack) {
                         return;
                     }
                     meta.setMaxStackSize(lingeringMaxStack);

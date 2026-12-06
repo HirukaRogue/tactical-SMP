@@ -4,6 +4,7 @@ import net.hirukarogue.tacticalSMP.TacticalSMP;
 import net.hirukarogue.tacticalSMP.miscelaneous.cooldownandcharge.CooldownChargeManager;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.entity.EnderCrystal;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -23,7 +24,7 @@ public class EndCrystalCooldown implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlace(EntityPlaceEvent event) {
-        if (!(event.getEntity() instanceof EndCrystalCooldown endCrystal)) {
+        if (!(event.getEntity() instanceof EnderCrystal)) {
             return;
         }
 

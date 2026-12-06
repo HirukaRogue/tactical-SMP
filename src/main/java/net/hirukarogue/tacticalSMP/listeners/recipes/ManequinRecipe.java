@@ -13,7 +13,7 @@ import org.bukkit.inventory.ItemStack;
 public class ManequinRecipe implements Listener {
     private final ManequimFactory factory;
 
-    public  ManequinRecipe(ManequimFactory factory) {
+    public ManequinRecipe(ManequimFactory factory) {
         this.factory = factory;
     }
 
@@ -26,31 +26,41 @@ public class ManequinRecipe implements Listener {
             return;
         }
 
-        boolean matches = false;
+        int[][] columns = {
+                {0, 3, 6},
+                {1, 4, 7},
+                {2, 5, 8}
+        };
 
-        for (int i = 0; i < 3; i++) {
-            if (matches) {
-                break;
-            }
-            ItemStack s0 = matrix[0+i];
-            ItemStack s1 = matrix[3+i];
-            ItemStack s2 = matrix[6+i];
+        for (int[] col : columns) {
+            ItemStack top = matrix[col[0]];
+            ItemStack mid = matrix[col[1]];
+            ItemStack bot = matrix[col[2]];
 
-            if (isEmpty(s0) || isEmpty(s1) || isEmpty(s2)) {
-                inventory.setResult(null);
-                continue;
-            }
-
-            matches = s0.getType() == Material.REDSTONE
-                    && s1.getType() == Material.ARMOR_STAND
-                    && s2.getType() == Material.IRON_CHESTPLATE;
-
-            if (matches) {
+            if (!isEmpty(top) && top.getType() == Material.REDSTONE
+                    && !isEmpty(mid) && mid.getType() == Material.ARMOR_STAND
+                    && !isEmpty(bot) && bot.getType() == Material.IRON_CHESTPLATE
+                    && areOtherSlotsEmpty(matrix, col)) {
                 inventory.setResult(factory.createManequinItem(1));
-            } else {
-                inventory.setResult(null);
+                return;
             }
         }
+    }
+
+    private boolean areOtherSlotsEmpty(ItemStack[] matrix, int[] usedIndices) {
+        for (int i = 0; i < matrix.length; i++) {
+            boolean isUsed = false;
+            for (int idx : usedIndices) {
+                if (i == idx) {
+                    isUsed = true;
+                    break;
+                }
+            }
+            if (!isUsed && !isEmpty(matrix[i])) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private boolean isEmpty(ItemStack item) {

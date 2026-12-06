@@ -15,7 +15,7 @@ public class SprintAttack implements Listener {
     private final int staminaConsumption;
 
     public SprintAttack(TacticalSMP plugin, StaminaSystem system) {
-        system = system;
+        this.system = system;
         FileConfiguration config = plugin.getConfig();
 
         staminaConsumption = config.getInt("stamina.sprint-attack-consume", 5);

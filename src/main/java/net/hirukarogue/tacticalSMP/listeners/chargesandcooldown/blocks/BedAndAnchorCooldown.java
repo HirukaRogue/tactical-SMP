@@ -13,7 +13,10 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerItemHeldEvent;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -26,6 +29,7 @@ public class BedAndAnchorCooldown implements Listener {
     private final long cooldownMs;
 
     private final Map<Location, RecentTrigger> pendingTriggers = new HashMap<>();
+    private final Map<UUID, RecentTrigger> lastPlayerTriggers = new HashMap<>();
 
     public BedAndAnchorCooldown(TacticalSMP plugin, CooldownChargeManager manager) {
         this.manager = manager;
@@ -39,7 +43,10 @@ public class BedAndAnchorCooldown implements Listener {
     }
 
     private void recordTrigger(Location rawLoc, Player player) {
-        pendingTriggers.put(normalizeKey(rawLoc), new RecentTrigger(player.getUniqueId(), System.currentTimeMillis()));
+        Location norm = normalizeKey(rawLoc);
+        RecentTrigger trigger = new RecentTrigger(player.getUniqueId(), System.currentTimeMillis());
+        pendingTriggers.put(norm, trigger);
+        lastPlayerTriggers.put(player.getUniqueId(), trigger);
     }
 
     private boolean isBedExplosionEnvironment(World world) {
@@ -75,43 +82,101 @@ public class BedAndAnchorCooldown implements Listener {
 
         if (type == Material.RESPAWN_ANCHOR && isAnchorExplosionEnvironment(world)) {
             if (clicked.getBlockData() instanceof RespawnAnchor anchor && anchor.getCharges() > 0) {
-                // Evita registrar caso o jogador esteja recarregando com glowstone
-                if (event.getItem() == null || event.getItem().getType() != Material.GLOWSTONE) {
-                    recordTrigger(clicked.getLocation(), event.getPlayer());
-                }
+                recordTrigger(clicked.getLocation(), event.getPlayer());
             }
         }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onExplosion(BlockExplodeEvent event) {
-        Material explodedType = event.getExplodedBlockState().getType();
+    public void onBlockExplode(BlockExplodeEvent event) {
+        handleExplosion(event.getBlock().getLocation(), event.getExplodedBlockState().getType());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onEntityExplode(EntityExplodeEvent event) {
+        Location loc = event.getLocation();
+        Material candidateType = Material.RESPAWN_ANCHOR;
+        if (loc.getBlock() != null && (Tag.BEDS.isTagged(loc.getBlock().getType()) || loc.getBlock().getType() == Material.RESPAWN_ANCHOR)) {
+            candidateType = loc.getBlock().getType();
+        }
+        handleExplosion(loc, candidateType);
+    }
+
+    private void handleExplosion(Location explosionLoc, Material explodedType) {
         if (!Tag.BEDS.isTagged(explodedType) && explodedType != Material.RESPAWN_ANCHOR) {
             return;
         }
 
-        Location key = normalizeKey(event.getBlock().getLocation());
-        RecentTrigger trigger = pendingTriggers.remove(key);
+        long nowMS = System.currentTimeMillis();
+        RecentTrigger trigger = consumeMatchingTrigger(explosionLoc, nowMS);
         if (trigger == null) {
             return;
         }
 
         Player player = Bukkit.getPlayer(trigger.playerId());
-        long nowMS = System.currentTimeMillis();
-
         if (player == null) {
             return;
         }
-        if (nowMS - trigger.timestampMs() > 2000L) {
-            return;
+
+        int cooldownTicks = CooldownChargeManager.msToTicks(cooldownMs);
+
+        manager.startSimpleCooldown(player.getUniqueId(), "block.anchor_and_bed", Material.RESPAWN_ANCHOR, cooldownMs, nowMS);
+        player.setCooldown(Material.RESPAWN_ANCHOR, cooldownTicks);
+
+        for (Material bed : Tag.BEDS.getValues()) {
+            manager.startSimpleCooldown(player.getUniqueId(), "block.anchor_and_bed", bed, cooldownMs, nowMS);
+            player.setCooldown(bed, cooldownTicks);
+        }
+    }
+
+    private RecentTrigger consumeMatchingTrigger(Location explosionLoc, long nowMs) {
+        Location exactKey = normalizeKey(explosionLoc);
+        RecentTrigger exact = pendingTriggers.remove(exactKey);
+        if (exact != null && nowMs - exact.timestampMs() <= 5000L) {
+            lastPlayerTriggers.remove(exact.playerId(), exact);
+            return exact;
         }
 
-        manager.startSimpleCooldown(player.getUniqueId(), "block.anchor", Material.RESPAWN_ANCHOR, cooldownMs, nowMS);
-        player.setCooldown(Material.RESPAWN_ANCHOR, CooldownChargeManager.msToTicks(cooldownMs));
+        Location matchedKey = null;
+        RecentTrigger matchedTrigger = null;
+        double bestDistSq = 16.0;
 
-        Tag.BEDS.getValues().stream().forEach(bed -> {
-            manager.startSimpleCooldown(player.getUniqueId(), "block.bed", bed, cooldownMs, nowMS);
-            player.setCooldown(bed, CooldownChargeManager.msToTicks(cooldownMs));
-        });
+        for (Map.Entry<Location, RecentTrigger> entry : pendingTriggers.entrySet()) {
+            RecentTrigger candidate = entry.getValue();
+            if (nowMs - candidate.timestampMs() > 5000L) {
+                continue;
+            }
+            Location loc = entry.getKey();
+            if (loc.getWorld() != null && loc.getWorld().equals(explosionLoc.getWorld())) {
+                double distSq = loc.distanceSquared(explosionLoc);
+                if (distSq <= bestDistSq) {
+                    bestDistSq = distSq;
+                    matchedKey = loc;
+                    matchedTrigger = candidate;
+                }
+            }
+        }
+
+        if (matchedTrigger == null) {
+            for (Map.Entry<UUID, RecentTrigger> entry : lastPlayerTriggers.entrySet()) {
+                RecentTrigger candidate = entry.getValue();
+                if (nowMs - candidate.timestampMs() <= 5000L) {
+                    Player p = Bukkit.getPlayer(candidate.playerId());
+                    if (p != null && p.getWorld().equals(explosionLoc.getWorld())
+                            && p.getLocation().distanceSquared(explosionLoc) <= 64.0) {
+                        matchedTrigger = candidate;
+                        lastPlayerTriggers.remove(entry.getKey());
+                        pendingTriggers.values().removeIf(v -> v.equals(candidate));
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (matchedKey != null) {
+            pendingTriggers.remove(matchedKey);
+            lastPlayerTriggers.remove(matchedTrigger.playerId(), matchedTrigger);
+        }
+        return matchedTrigger;
     }
 }
