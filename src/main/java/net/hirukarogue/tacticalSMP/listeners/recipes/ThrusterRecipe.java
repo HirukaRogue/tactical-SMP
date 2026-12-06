@@ -46,8 +46,6 @@ public class ThrusterRecipe implements Listener {
 
         if (matches) {
             inventory.setResult(factory.createThrusterItem(1));
-        } else {
-            inventory.setResult(null);
         }
     }
 

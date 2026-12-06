@@ -37,7 +37,6 @@ public class TippedArrowRevamp implements Listener {
         }
 
         if (potionMeta.getBasePotionType() == null && !potionMeta.hasCustomEffects()) {
-            inventory.setResult(null);
             return;
         }
 
