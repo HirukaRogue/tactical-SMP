@@ -63,9 +63,6 @@ public final class TacticalSMP extends JavaPlugin {
         //
         System.out.println("Loading TacticalSMP Generic stuffs...");
 
-        //Default config save
-        saveDefaultConfig();
-
         //Cooldown stuff
         this.cooldownChargeManager = new CooldownChargeManager();
         this.chargeStorage = new ChargeStorage(this);
