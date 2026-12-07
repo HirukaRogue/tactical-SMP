@@ -48,6 +48,7 @@ item-cooldown:
       charge-cooldown-seconds: 13
       throw-interval-seconds: 2.0
   enderpearl-seconds: 10
+  totem-seconds: 45
 
 # Block cooldown config
 block-cooldown:

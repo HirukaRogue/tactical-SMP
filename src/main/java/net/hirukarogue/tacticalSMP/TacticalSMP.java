@@ -6,6 +6,7 @@ import net.hirukarogue.tacticalSMP.datacontainer.ThrusterFactory;
 import net.hirukarogue.tacticalSMP.listeners.AttributeSwapping;
 import net.hirukarogue.tacticalSMP.listeners.LightningRodElectrocute;
 import net.hirukarogue.tacticalSMP.listeners.chargesandcooldown.blocks.BedAndAnchorCooldown;
+import net.hirukarogue.tacticalSMP.listeners.chargesandcooldown.items.TotemCooldown;
 import net.hirukarogue.tacticalSMP.listeners.customitemsandblocks.ManequimArmor;
 import net.hirukarogue.tacticalSMP.listeners.SprintExhaustion;
 import net.hirukarogue.tacticalSMP.listeners.customitemsandblocks.thruster.Thruster;
@@ -39,7 +40,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Tag;
-import org.bukkit.block.data.type.LightningRod;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -136,6 +136,7 @@ public final class TacticalSMP extends JavaPlugin {
         //Item Cooldown
         getServer().getPluginManager().registerEvents(new GoldenAppleCooldown(this, cooldownChargeManager), this);
         getServer().getPluginManager().registerEvents(new EnderpearlCooldown(this, cooldownChargeManager), this);
+        getServer().getPluginManager().registerEvents(new TotemCooldown(this, cooldownChargeManager), this);
 
         //Block Cooldown
         getServer().getPluginManager().registerEvents(new CobWebCharges(this, cooldownChargeManager), this);
