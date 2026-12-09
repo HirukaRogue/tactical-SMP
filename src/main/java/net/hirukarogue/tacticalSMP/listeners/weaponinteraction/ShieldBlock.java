@@ -2,6 +2,7 @@ package net.hirukarogue.tacticalSMP.listeners.weaponinteraction;
 
 import io.papermc.paper.event.player.PlayerShieldDisableEvent;
 import net.hirukarogue.tacticalSMP.TacticalSMP;
+import net.hirukarogue.tacticalSMP.miscelaneous.Generics;
 import net.hirukarogue.tacticalSMP.miscelaneous.stamina.StaminaSystem;
 import org.bukkit.Material;
 import org.bukkit.Tag;
@@ -15,8 +16,6 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 
 public class ShieldBlock implements Listener {
-    private static final int VANILLA_SHIELD_DISABLE_TICKS = 100;
-
     private final StaminaSystem system;
     private final double axeDamageMultiplier;
 
@@ -34,7 +33,7 @@ public class ShieldBlock implements Listener {
         }
 
         if (system.isExhausted(target)) {
-            disableShield(target);
+            Generics.disableShield(target);
             return;
         }
 
@@ -51,7 +50,7 @@ public class ShieldBlock implements Listener {
         system.drainStamina(target, damage);
 
         if (system.isExhausted(target)) {
-            disableShield(target);
+            Generics.disableShield(target);
         }
     }
 
@@ -64,16 +63,12 @@ public class ShieldBlock implements Listener {
 
         if (system.isExhausted(event.getPlayer())) {
             event.setCancelled(true);
+            Generics.disableShield(event.getPlayer());
         }
     }
 
     @EventHandler
     public void disableAxeAutoShieldDisable(PlayerShieldDisableEvent event) {
         event.setCancelled(true);
-    }
-
-    private void disableShield(Player player) {
-        player.clearActiveItem();
-        player.setCooldown(Material.SHIELD, VANILLA_SHIELD_DISABLE_TICKS);
     }
 }

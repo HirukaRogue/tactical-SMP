@@ -41,7 +41,7 @@ public class StaminaDisplay extends BukkitRunnable {
             double progress = max > 0 ? Math.max(0.0, Math.min(1.0, current / max)) : 0.0;
             bar.setProgress(progress);
             bar.setColor(exhausted ? BarColor.RED : BarColor.GREEN);
-            bar.setTitle(exhausted ? "Stamina (Exausto)" : "Stamina");
+            bar.setTitle(exhausted ? "Stamina (Exhaust)" : "Stamina");
         }
 
         Iterator<Map.Entry<UUID,BossBar>> iterator = bars.entrySet().iterator();

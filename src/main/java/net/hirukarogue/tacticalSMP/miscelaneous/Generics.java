@@ -7,6 +7,8 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 public class Generics {
+    private static final int VANILLA_SHIELD_DISABLE_TICKS = 100;
+
     public static boolean useChargedResource(
             Player player,
             Material visualMaterial,
@@ -48,5 +50,10 @@ public class Generics {
         }
 
         return result.allowed();
+    }
+
+    public static void disableShield(Player player) {
+        player.clearActiveItem();
+        player.setCooldown(Material.SHIELD, VANILLA_SHIELD_DISABLE_TICKS);
     }
 }
